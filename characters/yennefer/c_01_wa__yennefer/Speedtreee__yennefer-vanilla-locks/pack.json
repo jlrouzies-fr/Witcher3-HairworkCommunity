@@ -1,0 +1,26 @@
+{
+ "name": "yennefer-vanilla-locks",
+ "author": "Speedtreee",
+ "version": "1.0.0",
+ "status": "ready",
+ "character": "yennefer",
+ "slot": "c_01_wa__yennefer",
+ "base_build": "yennefer_l365_user",
+ "tags": [
+  "female",
+  "long",
+  "wavy",
+  "black",
+  "vanilla-style",
+  "collision",
+  "physics"
+ ],
+ "studio_version": "0.5.1",
+ "description": "Yennefer rebuilt from the game's own alt-look hair (c_03): every strand follows a lock of the vanilla mesh, so the side part, forehead sweep, waves and volume match the original. Second layer under the sweep, hugging layer on the scalp. Holds its shape like light hair spray, still moves. Collision on head, neck and torso3, fitted to face and DLC gown. Baked geometry + colliders (I play it with splineMultiplier 2). Needs a Studio after 0.5.0.",
+ "mesh_fingerprint": {
+  "guides": 1268,
+  "faces": 1185
+ },
+ "based_on": "jlrouzies-fr__yennefer-aio-l365@7b95a8a8c2db8dbe526e1ccc65717fe58d40c2d6",
+ "based_on_version": "1.0.0"
+}
