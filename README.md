@@ -10,6 +10,7 @@ Shared hair edits for the Witcher 3 HairWorks mod, made with Groom Studio. Brows
 ## Rules
 - Edit ops only (a `rebuild` op of kind `baked` carries a full geometry snapshot of the final hair: guides, growth faces, uv; needs Studio 0.2.1 or newer): no game files, no NVIDIA SDK material (no .w2mesh/.w2ent/.bundle/.apb/.dll/.lib, no GFSDK/HairWorks SDK headers).
 - `edits.hwgroom` may also carry the project's fur state as it is: `params` (look / material values), `material` (preset name), `stiffness` (painted per-guide map) and `colliders` (spheres by bone name + capsules, at most 85 / 75; replaces the fur's own set). Needs the Studio release after 0.5.0.
+- Tied hairstyles (buns, braids, updos): `frozen` (per-guide mask of the guides that are not simulated; on export the growth faces whose three guides are all tied go to a second, not simulated fur), `frozen_params` (look values of that fur only) and `skin` (tied guides blended onto a bone by name, for example the hairstyle's bun dangle bone). Need the Studio release after 0.5.1; older Studios refuse such a pack instead of applying it as one simulated fur.
 - One folder per author: `characters/<char>/<slot>/<githubuser>__<pack>/` containing `pack.json`, `edits.hwgroom`, optional `preview.png` (<= 300 KB). Pack folder <= 2 MB.
 - A PR may only touch folders whose name starts with your own GitHub user name + `__`.
 - Fork a pack by copying it into your own folder and setting `based_on` in `pack.json` (`<user>__<pack>@<sha>`).
