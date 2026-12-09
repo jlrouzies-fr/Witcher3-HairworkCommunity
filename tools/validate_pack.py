@@ -111,7 +111,7 @@ def _check_baked(p):
 
 
 def _check_extras(doc):
-    """colliders / stiffness checks the schema cannot express: capsule indices and collision_r keys in range, list lengths"""
+    """colliders / stiffness / tied-hair checks the schema cannot express: capsule indices and collision_r keys in range, list lengths"""
     errs = []
     c = doc.get('colliders')
     if isinstance(c, dict):
@@ -124,6 +124,33 @@ def _check_extras(doc):
     if isinstance(st, dict) and isinstance(st.get('guides'), int):
         if len(st.get('s', [])) != st['guides'] or len(st.get('r', [])) != st['guides']:
             errs.append('stiffness: s / r must hold one value per guide')
+    # tied hair (Studio issue 2): one mask value per guide; frozen_params / skin only with frozen; a skin mask only on tied guides
+    fz = doc.get('frozen')
+    n = fz.get('guides') if isinstance(fz, dict) and isinstance(fz.get('guides'), int) else None
+    if isinstance(fz, dict) and (n is None or len(fz.get('mask', [])) != n):
+        errs.append('frozen: mask must hold one value per guide')
+        n = None
+    for k in ('frozen_params', 'skin'):
+        if k in doc and 'frozen' not in doc:
+            errs.append('%s needs frozen' % k)
+    if n is not None:
+        for s in doc.get('skin', []) if isinstance(doc.get('skin'), list) else []:
+            m = s.get('mask', []) if isinstance(s, dict) else []
+            if len(m) != n:
+                errs.append('skin: a mask must hold one value per guide')
+            elif any(a and not b for a, b in zip(m, fz['mask'])):
+                errs.append('skin: a mask marks a guide that is not tied (frozen)')
+        # as the Studio export: the bones of one guide share one weight budget (sum of w <= 1), 4 bone weights per guide
+        sk = [s for s in (doc.get('skin') if isinstance(doc.get('skin'), list) else [])
+              if isinstance(s, dict) and isinstance(s.get('w'), (int, float)) and len(s.get('mask', [])) == n]
+        for i in range(n):
+            on = [s['w'] for s in sk if s['mask'][i]]
+            if len(on) > 4:
+                errs.append('skin: a guide is weighted to more than 4 bones')
+                break
+            if sum(on) > 1 + 1e-6:
+                errs.append('skin: a guide is weighted more than 1 in all (bones on the same guides share one budget)')
+                break
     return errs
 
 
