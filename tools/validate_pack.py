@@ -140,6 +140,17 @@ def _check_extras(doc):
                 errs.append('skin: a mask must hold one value per guide')
             elif any(a and not b for a, b in zip(m, fz['mask'])):
                 errs.append('skin: a mask marks a guide that is not tied (frozen)')
+        # as the Studio export: the bones of one guide share one weight budget (sum of w <= 1), 4 bone weights per guide
+        sk = [s for s in (doc.get('skin') if isinstance(doc.get('skin'), list) else [])
+              if isinstance(s, dict) and isinstance(s.get('w'), (int, float)) and len(s.get('mask', [])) == n]
+        for i in range(n):
+            on = [s['w'] for s in sk if s['mask'][i]]
+            if len(on) > 4:
+                errs.append('skin: a guide is weighted to more than 4 bones')
+                break
+            if sum(on) > 1 + 1e-6:
+                errs.append('skin: a guide is weighted more than 1 in all (bones on the same guides share one budget)')
+                break
     return errs
 
 
